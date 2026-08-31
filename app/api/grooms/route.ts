@@ -28,10 +28,17 @@ function calcAge(dob: string): string {
   return age > 0 && age < 120 ? String(age) : ''
 }
 
+function migrateStatus(status: string): string {
+  if (status === 'Important') return 'Approved'
+  if (status === 'Shortlisted') return 'Pending'
+  return status
+}
+
 export async function GET() {
   try {
     const rows = await readSheet('Grooms')
-    return NextResponse.json(rows)
+    const migrated = rows.map((r: Record<string, string>) => ({ ...r, status: migrateStatus(r.status || '') }))
+    return NextResponse.json(migrated)
   } catch {
     return NextResponse.json({ error: 'Failed to fetch grooms' }, { status: 500 })
   }

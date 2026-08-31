@@ -15,6 +15,7 @@ interface Groom {
   dob: string
   birth_time: string
   birth_place: string
+  pdf_path: string
 }
 
 interface Profile {
@@ -239,8 +240,28 @@ function MatchContent() {
           <div>
             {result ? (
               <div className="space-y-4">
-                {/* Score circle */}
+                {/* Score circle + CTAs */}
                 <div className="bg-white rounded-xl border border-[#E8E8E4] p-6 flex flex-col items-center">
+                  {selectedGroom && groomMode === 'existing' && (
+                    <div className="flex gap-2 mb-4 w-full">
+                      {selectedGroom.pdf_path && !selectedGroom.pdf_path.startsWith('/uploads/') && selectedGroom.pdf_path !== 'local-upload' && (
+                        <a
+                          href={selectedGroom.pdf_path}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex-1 text-center bg-[#C2185B] text-white py-2.5 rounded-xl font-semibold text-sm hover:bg-[#AD1457] transition-colors"
+                        >
+                          View Bio Data
+                        </a>
+                      )}
+                      <a
+                        href={`/groom/${selectedGroom.id}`}
+                        className="flex-1 text-center border-2 border-[#C2185B] text-[#C2185B] py-2.5 rounded-xl font-semibold text-sm hover:bg-[#FCE4EC] transition-colors"
+                      >
+                        View Profile
+                      </a>
+                    </div>
+                  )}
                   <svg width="140" height="140" viewBox="0 0 140 140">
                     <circle cx="70" cy="70" r="58" fill="none" stroke="#E8E8E4" strokeWidth="10" />
                     <circle
@@ -335,33 +356,47 @@ function MatchContent() {
                   }
                   const brideInfo = GANA_INFO[brideGana]
                   const groomInfo = GANA_INFO[groomGana]
-                  if (!brideInfo || !groomInfo) return null
+                  if (!brideInfo && !groomInfo) return (
+                    <div className="bg-white rounded-xl border border-[#E8E8E4] p-5">
+                      <h4 className="font-semibold text-[#1C1C1E] mb-2 text-sm">Personality Nature (Gana)</h4>
+                      <p className="text-sm text-[#AAAAAA] italic">Not available — birth details or nakshatra missing</p>
+                    </div>
+                  )
                   return (
                     <div className="bg-white rounded-xl border border-[#E8E8E4] p-5">
                       <h4 className="font-semibold text-[#1C1C1E] mb-3 text-sm">Personality Nature (Gana)</h4>
                       <div className="space-y-3">
-                        <div className="flex gap-3">
-                          <span className="text-2xl">{brideInfo.emoji}</span>
-                          <div>
-                            <p className="text-sm font-semibold text-[#1C1C1E]">Girl — {brideGana} ({brideInfo.trait})</p>
-                            <p className="text-xs text-[#6B6B6B] mt-0.5">{brideInfo.description}</p>
+                        {brideInfo ? (
+                          <div className="flex gap-3">
+                            <span className="text-2xl">{brideInfo.emoji}</span>
+                            <div>
+                              <p className="text-sm font-semibold text-[#1C1C1E]">Girl — {brideGana} ({brideInfo.trait})</p>
+                              <p className="text-xs text-[#6B6B6B] mt-0.5">{brideInfo.description}</p>
+                            </div>
                           </div>
-                        </div>
-                        <div className="flex gap-3">
-                          <span className="text-2xl">{groomInfo.emoji}</span>
-                          <div>
-                            <p className="text-sm font-semibold text-[#1C1C1E]">Groom — {groomGana} ({groomInfo.trait})</p>
-                            <p className="text-xs text-[#6B6B6B] mt-0.5">{groomInfo.description}</p>
+                        ) : (
+                          <p className="text-sm text-[#AAAAAA] italic">Girl: Not available</p>
+                        )}
+                        {groomInfo ? (
+                          <div className="flex gap-3">
+                            <span className="text-2xl">{groomInfo.emoji}</span>
+                            <div>
+                              <p className="text-sm font-semibold text-[#1C1C1E]">Groom — {groomGana} ({groomInfo.trait})</p>
+                              <p className="text-xs text-[#6B6B6B] mt-0.5">{groomInfo.description}</p>
+                            </div>
                           </div>
-                        </div>
-                        {brideGana === groomGana
-                          ? <p className="text-xs text-[#2E7D32] bg-green-50 rounded-lg px-3 py-2">Same Gana — excellent temperament match. Similar nature leads to understanding and harmony.</p>
-                          : brideGana === 'Deva' && groomGana === 'Manava'
-                          ? <p className="text-xs text-[#E65100] bg-orange-50 rounded-lg px-3 py-2">Deva+Manava — generally compatible. The groom's practicality balances the bride's idealism.</p>
-                          : (brideGana === 'Rakshasa' || groomGana === 'Rakshasa')
-                          ? <p className="text-xs text-[#C62828] bg-red-50 rounded-lg px-3 py-2">Rakshasa combination — temperament mismatch may cause friction. Strong personalities need mutual respect.</p>
-                          : <p className="text-xs text-[#6B6B6B] bg-gray-50 rounded-lg px-3 py-2">Different Ganas — requires understanding and adjustment from both sides.</p>
-                        }
+                        ) : (
+                          <p className="text-sm text-[#AAAAAA] italic">Groom: Not available</p>
+                        )}
+                        {brideInfo && groomInfo && (
+                          brideGana === groomGana
+                            ? <p className="text-xs text-[#2E7D32] bg-green-50 rounded-lg px-3 py-2">Same Gana — excellent temperament match. Similar nature leads to understanding and harmony.</p>
+                            : brideGana === 'Deva' && groomGana === 'Manava'
+                            ? <p className="text-xs text-[#E65100] bg-orange-50 rounded-lg px-3 py-2">Deva+Manava — generally compatible. The groom's practicality balances the bride's idealism.</p>
+                            : (brideGana === 'Rakshasa' || groomGana === 'Rakshasa')
+                            ? <p className="text-xs text-[#C62828] bg-red-50 rounded-lg px-3 py-2">Rakshasa combination — temperament mismatch may cause friction. Strong personalities need mutual respect.</p>
+                            : <p className="text-xs text-[#6B6B6B] bg-gray-50 rounded-lg px-3 py-2">Different Ganas — requires understanding and adjustment from both sides.</p>
+                        )}
                       </div>
                     </div>
                   )

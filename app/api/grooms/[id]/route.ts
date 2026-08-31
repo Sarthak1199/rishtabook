@@ -1,12 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { readSheet, updateRow, deleteRow } from '@/lib/sheets'
 
+function migrateStatus(status: string): string {
+  if (status === 'Important') return 'Approved'
+  if (status === 'Shortlisted') return 'Pending'
+  return status
+}
+
 export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
   try {
     const rows = await readSheet('Grooms')
     const groom = rows.find((r: Record<string, string>) => r.id === params.id)
     if (!groom) return NextResponse.json({ error: 'Not found' }, { status: 404 })
-    return NextResponse.json(groom)
+    return NextResponse.json({ ...groom, status: migrateStatus(groom.status || '') })
   } catch {
     return NextResponse.json({ error: 'Failed' }, { status: 500 })
   }
