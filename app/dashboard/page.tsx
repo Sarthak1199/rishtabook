@@ -22,6 +22,7 @@ interface Groom {
   nakshatra: string
   timestamp: string
   about: string
+  notes: string
 }
 
 const STATUS_FILTERS = [
@@ -66,7 +67,6 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true)
   const [statusFilter, setStatusFilter] = useState('All')
   const [agentFilter, setAgentFilter] = useState('')
-  const [locationFilter, setLocationFilter] = useState('')
   const [search, setSearch] = useState('')
   const [showClearConfirm, setShowClearConfirm] = useState(false)
   const [clearing, setClearing] = useState(false)
@@ -97,12 +97,10 @@ export default function DashboardPage() {
   }, [])
 
   const agents = [...new Set(grooms.map(g => g.agent_name).filter(Boolean))]
-  const locations = [...new Set(grooms.map(g => g.location).filter(Boolean))]
 
   const filtered = grooms.filter(g => {
     if (statusFilter !== 'All' && g.status !== statusFilter) return false
     if (agentFilter && g.agent_name !== agentFilter) return false
-    if (locationFilter && g.location !== locationFilter) return false
     if (search && !g.name.toLowerCase().includes(search.toLowerCase())) return false
     return true
   })
@@ -141,34 +139,27 @@ export default function DashboardPage() {
           </Link>
         </div>
 
-        {/* Filters */}
-        <div className="sticky top-0 lg:top-0 bg-[#FAFAF8] pb-4 z-10 space-y-3">
-          {/* Search */}
-          <div className="relative">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B6B6B]" />
-            <input
-              type="text"
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder="Search by name..."
-              className="w-full pl-9 pr-4 py-2.5 text-sm border border-[#E8E8E4] rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#C2185B]"
-            />
-          </div>
-          {/* Dropdowns */}
-          <div className="flex flex-wrap gap-2">
+        {/* Filters — single line */}
+        <div className="sticky top-0 bg-[#FAFAF8] pb-4 z-10">
+          <div className="flex gap-2 items-center">
+            <div className="relative flex-1 min-w-0">
+              <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#6B6B6B]" />
+              <input
+                type="text"
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                placeholder="Search by name..."
+                className="w-full pl-8 pr-3 py-2 text-sm border border-[#E8E8E4] rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#C2185B]"
+              />
+            </div>
             <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}
-              className="px-3 py-2 text-sm border border-[#E8E8E4] rounded-lg bg-white text-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-[#C2185B] font-medium">
+              className="px-2 py-2 text-sm border border-[#E8E8E4] rounded-lg bg-white text-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-[#C2185B] font-medium shrink-0">
               {STATUS_FILTERS.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
             </select>
             <select value={agentFilter} onChange={e => setAgentFilter(e.target.value)}
-              className="px-3 py-2 text-sm border border-[#E8E8E4] rounded-lg bg-white text-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-[#C2185B]">
+              className="px-2 py-2 text-sm border border-[#E8E8E4] rounded-lg bg-white text-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-[#C2185B] shrink-0 max-w-[110px]">
               <option value="">All Agents</option>
               {agents.map(a => <option key={a} value={a}>{a}</option>)}
-            </select>
-            <select value={locationFilter} onChange={e => setLocationFilter(e.target.value)}
-              className="px-3 py-2 text-sm border border-[#E8E8E4] rounded-lg bg-white text-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-[#C2185B]">
-              <option value="">All Locations</option>
-              {locations.map(l => <option key={l} value={l}>{l}</option>)}
             </select>
           </div>
         </div>
@@ -218,10 +209,10 @@ export default function DashboardPage() {
                         {g.location && g.income && <span className="text-[#D0D0D0]">|</span>}
                         {g.income && <span className="flex items-center gap-1"><IndianRupee size={12} />{g.income} LPA</span>}
                       </div>
-                      {/* Row 3: description preview */}
-                      <p className={clsx('text-sm mt-1 line-clamp-2', g.about ? 'text-[#6B6B6B]' : 'text-[#AAAAAA] italic')}>
-                        {g.about || 'No description added'}
-                      </p>
+                      {/* Row 3: notes preview (hidden if empty) */}
+                      {g.notes && (
+                        <p className="text-sm mt-1 line-clamp-2 text-[#6B6B6B]">{g.notes}</p>
+                      )}
                       {/* Row 4: agent + guna chips */}
                       <div className="flex items-center gap-2 mt-1.5 flex-wrap">
                         {g.agent_name && (

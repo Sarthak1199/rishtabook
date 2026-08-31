@@ -111,7 +111,6 @@ export default function GroomDetailPage() {
   const [groom, setGroom] = useState<Groom | null>(null)
   const [loading, setLoading] = useState(true)
   const [notes, setNotes] = useState('')
-  const [savingNotes, setSavingNotes] = useState(false)
   const [updatingStatus, setUpdatingStatus] = useState(false)
   const [showPdf, setShowPdf] = useState(false)
   const [editMode, setEditMode] = useState(false)
@@ -149,22 +148,6 @@ export default function GroomDetailPage() {
     }
   }
 
-  const saveNotes = async () => {
-    setSavingNotes(true)
-    try {
-      await fetch(`/api/grooms/${id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ notes }),
-      })
-      toast.success('Notes saved!')
-    } catch {
-      toast.error('Failed to save notes')
-    } finally {
-      setSavingNotes(false)
-    }
-  }
-
   const deleteGroom = async () => {
     setDeleting(true)
     try {
@@ -198,9 +181,9 @@ export default function GroomDetailPage() {
       await fetch(`/api/grooms/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(editForm),
+        body: JSON.stringify({ ...editForm, notes }),
       })
-      setGroom(prev => prev ? { ...prev, ...editForm } : prev)
+      setGroom(prev => prev ? { ...prev, ...editForm, notes } : prev)
       setEditMode(false)
       toast.success('Profile updated!')
     } catch {
@@ -363,9 +346,6 @@ export default function GroomDetailPage() {
                   <button onClick={startEdit} className="flex items-center gap-3 w-full px-4 py-3 text-sm text-[#1C1C1E] hover:bg-[#FAFAF8]">
                     <Pencil size={16} className="text-[#6B6B6B]" /> Edit Profile
                   </button>
-                  <button onClick={shareOnWhatsApp} className="flex items-center gap-3 w-full px-4 py-3 text-sm text-[#1C1C1E] hover:bg-[#FAFAF8]">
-                    <Share2 size={16} className="text-[#6B6B6B]" /> Share on WhatsApp
-                  </button>
                   <button onClick={() => { photoInputRef.current?.click(); setShowMore(false) }} disabled={uploadingFile === 'photo'} className="flex items-center gap-3 w-full px-4 py-3 text-sm text-[#1C1C1E] hover:bg-[#FAFAF8] disabled:opacity-60">
                     {uploadingFile === 'photo' ? <Loader2 size={16} className="animate-spin text-[#C2185B]" /> : <Camera size={16} className="text-[#6B6B6B]" />} Add Photo
                   </button>
@@ -432,6 +412,14 @@ export default function GroomDetailPage() {
             )}
           </div>
 
+          {/* Share on WhatsApp — always visible under guna */}
+          <button
+            onClick={shareOnWhatsApp}
+            className="mt-3 flex items-center gap-2 text-sm font-semibold text-[#25D366] bg-[#F0FDF4] border border-[#BBF7D0] px-4 py-2.5 rounded-xl hover:bg-green-100 transition-colors"
+          >
+            <Share2 size={15} /> Share on WhatsApp
+          </button>
+
           {/* Secondary CTA: View Bio Data */}
           {hasBioData && (
             <button
@@ -477,6 +465,11 @@ export default function GroomDetailPage() {
                       className="w-full px-3 py-2.5 border border-[#E8E8E4] rounded-lg text-[15px] focus:outline-none focus:ring-2 focus:ring-[#C2185B] resize-none" />
                   </div>
                 ))}
+                <div>
+                  <label className="block text-sm font-medium text-[#6B6B6B] mb-1">Notes</label>
+                  <textarea rows={3} value={notes} onChange={e => setNotes(e.target.value)} placeholder="Add notes about this groom..."
+                    className="w-full px-3 py-2.5 border border-[#E8E8E4] rounded-lg text-[15px] focus:outline-none focus:ring-2 focus:ring-[#C2185B] resize-none" />
+                </div>
               </div>
               <div className="flex gap-3 mt-4">
                 <button onClick={saveEdit} disabled={saving} className="bg-[#C2185B] text-white px-6 py-2.5 rounded-lg font-medium hover:bg-[#AD1457] disabled:opacity-60">
@@ -535,16 +528,12 @@ export default function GroomDetailPage() {
             </>
           )}
 
-          {/* Notes */}
-          <InfoCard title="Notes">
-            <textarea rows={4} value={notes} onChange={e => setNotes(e.target.value)}
-              placeholder="Add notes about this groom..."
-              className="w-full px-4 py-3 border border-[#E8E8E4] rounded-lg text-[15px] focus:outline-none focus:ring-2 focus:ring-[#C2185B] resize-none" />
-            <button onClick={saveNotes} disabled={savingNotes}
-              className="mt-3 bg-[#C2185B] text-white px-6 py-2.5 rounded-lg font-medium hover:bg-[#AD1457] disabled:opacity-60">
-              {savingNotes ? 'Saving...' : 'Save Note'}
-            </button>
-          </InfoCard>
+          {/* Notes (read-only when not in edit mode) */}
+          {!editMode && groom.notes && (
+            <InfoCard title="Notes">
+              <p className="text-sm text-[#1C1C1E] leading-relaxed whitespace-pre-wrap">{groom.notes}</p>
+            </InfoCard>
+          )}
         </div>
       </div>
 
